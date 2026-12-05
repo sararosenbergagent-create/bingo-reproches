@@ -76,7 +76,13 @@ footer{font-size:11px;color:rgba(255,255,255,.72);text-align:center;padding:14px
 footer a{color:#fff}
 .conf{position:fixed;top:-20px;width:10px;height:16px;z-index:70;pointer-events:none;animation:tombe linear forwards}
 @keyframes tombe{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
-</style></head><body>
+</style><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bingo">
+</head><body>
 <header><img src="logo.png" alt=""><span class="logo-txt">Bingo<br>des reproches</span></header>
 <main>
  <section id="accueil" class="hero">
@@ -243,4 +249,5 @@ dessiner();
 if(etat.cochées.length===16)montrer("fin");
 if(!stockageOk()){$("accueil").insertAdjacentHTML("beforeend",'<p style="color:#fff;font-size:12px;margin-top:12px;opacity:.9">Navigation privée : la progression ne sera pas gardée après fermeture.</p>')}
 </script>
+<script>if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body></html>
