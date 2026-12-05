@@ -29,6 +29,9 @@ h1,h2,.anton{font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter
 /* barre */
 .tete{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:8px}
 .tete .titre{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:17px;letter-spacing:1px;background:var(--bleu);border:3px solid #fff;padding:3px 10px;border-radius:8px;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--rose)}
+.son{width:38px;height:38px;flex:0 0 auto;border-radius:11px;border:3px solid #fff;background:var(--bleu);font-size:17px;line-height:1;cursor:pointer;box-shadow:0 4px 0 #001845;padding:0}
+.son:active{transform:translateY(3px);box-shadow:none}
+.son.off{background:#5a5a70;box-shadow:0 4px 0 #34344a}
 .compteur{font-family:Anton,Impact,sans-serif;font-size:24px;color:#fff;background:var(--rose);border:3px solid #fff;border-radius:10px;padding:1px 10px;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
 .compteur small{font-size:14px;opacity:.85}
 .barre{height:14px;background:rgba(255,255,255,.22);border:3px solid #fff;border-radius:10px;overflow:hidden;margin-bottom:12px}
@@ -93,7 +96,7 @@ footer a{color:#fff}
  </section>
 
  <section id="jeu" class="cache">
-  <div class="tete"><span class="titre">Carton n°1</span><span class="compteur"><b id="nb">0</b><small>/16</small></span></div>
+  <div class="tete"><span class="titre">Carton n°1</span><button class="son" id="bSon" aria-label="Couper le son">🔊</button><span class="compteur"><b id="nb">0</b><small>/16</small></span></div>
   <div class="barre"><i id="jauge"></i></div>
   <div class="carton"><div class="grille" id="grille"></div></div>
   <button class="nouvelle" id="bNouvelle">Nouvelle grille (efface la progression)</button>
@@ -111,6 +114,7 @@ footer a{color:#fff}
 </main>
 <footer>Sources : déclarations et programme de Raphaël Glucksmann, via <a href="https://www.wikiglucksmann.fr" target="_blank" rel="noopener">WikiGlucksmann</a>. Mise à jour : 5 décembre 2026.<br>Aucune donnée n’est envoyée, tout reste dans ce téléphone. Projet bénévole créé par Sara Rosenberg.</footer>
 
+<audio id="klaxon" src="klaxon.mp3" preload="auto"></audio>
 <div id="flash">Ligne !</div>
 
 <div id="voile" class="cache"><div class="fiche" id="fiche">
@@ -130,6 +134,16 @@ const CLE="bingoReproches_v1";
 const $=id=>document.getElementById(id);
 let etat={ordre:[],cochées:[],lignes:0};
 let courante=null;
+let sonActif=true;
+const CLE_SON="bingoReproches_son";
+
+function chargerSon(){try{const v=localStorage.getItem(CLE_SON);sonActif=(v===null?true:v==="1")}catch(e){sonActif=true}peindreSon()}
+function peindreSon(){const b=$("bSon");if(!b)return;b.textContent=sonActif?"🔊":"🔇";b.classList.toggle("off",!sonActif);b.setAttribute("aria-label",sonActif?"Couper le son":"Remettre le son")}
+function jouerKlaxon(){
+ if(!sonActif)return;
+ const a=$("klaxon");if(!a)return;
+ try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(function(){})}catch(e){}
+}
 
 function stockageOk(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true}catch(e){return false}}
 function charger(){
@@ -178,13 +192,15 @@ function fermer(){$("voile").classList.add("cache");$("voile").removeEventListen
 function cocher(){
  const id=courante;if(id===null)return;
  if(!etat.cochées.includes(id)){
+  jouerKlaxon();
   const avant=lignesFaites();
   etat.cochées.push(id);
   const apres=lignesFaites();
   etat.lignes=apres;
   sauver();dessiner();
+  const complet=etat.cochées.length===16;
+  if(complet){fermer();$("flash").classList.remove("on");bingo();return}
   if(apres>avant)flasher();
-  if(etat.cochées.length===16){fermer();setTimeout(bingo,420);return}
  }
  fermer();
 }
@@ -205,6 +221,7 @@ function lignesFaites(){
 function flasher(){const f=$("flash");f.classList.remove("on");void f.offsetWidth;f.classList.add("on")}
 
 function bingo(){
+ $("flash").classList.remove("on");
  $("finCompte").textContent="16 reproches sur 16";
  $("finTexte").textContent="Le repas est fini, tu as tout entendu. Range le carton, il resservira l’an prochain.";
  montrer("fin");confettis();
@@ -236,6 +253,7 @@ function copier(t){
 }
 
 $("bCommencer").addEventListener("click",()=>{montrer("jeu")});
+$("bSon").addEventListener("click",()=>{sonActif=!sonActif;try{localStorage.setItem(CLE_SON,sonActif?"1":"0")}catch(e){}peindreSon();if(sonActif)jouerKlaxon()});
 $("bFermer").addEventListener("click",cocher);
 $("bDecocher").addEventListener("click",decocher);
 $("bNouvelle").addEventListener("click",()=>{if(confirm("Effacer la progression et tirer une nouvelle grille ?"))nouvelleGrille()});
@@ -246,6 +264,7 @@ $("bPartager").addEventListener("click",partager);
 const sauv=charger();
 if(sauv){etat=sauv}else{nouvelleGrille()}
 dessiner();
+chargerSon();
 if(etat.cochées.length===16)montrer("fin");
 if(!stockageOk()){$("accueil").insertAdjacentHTML("beforeend",'<p style="color:#fff;font-size:12px;margin-top:12px;opacity:.9">Navigation privée : la progression ne sera pas gardée après fermeture.</p>')}
 </script>
