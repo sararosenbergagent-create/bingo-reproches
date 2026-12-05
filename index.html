@@ -220,6 +220,7 @@ function majCompteur(){
 
 function ouvrir(id){
  courante=id;
+ if(!etat.cochées.includes(id))jouerKlaxon();
  const c=CARTES.find(x=>x.id===id);
  $("fEtiquette").textContent=etat.cochées.includes(id)?"Déjà coché":"Reproche";
  $("fPhrase").textContent="« "+c.phrase+" »";
@@ -235,7 +236,6 @@ function fermer(){$("voile").classList.add("cache");$("voile").removeEventListen
 function cocher(){
  const id=courante;if(id===null)return;
  if(!etat.cochées.includes(id)){
-  jouerKlaxon();
   const avant=lignesFaites();
   etat.cochées.push(id);
   const apres=lignesFaites();
@@ -296,7 +296,7 @@ function copier(t){
 }
 
 $("bCommencer").addEventListener("click",()=>{montrer("jeu")});
-$("bSon").addEventListener("click",()=>{sonActif=!sonActif;try{localStorage.setItem(CLE_SON,sonActif?"1":"0")}catch(e){}peindreSon();if(sonActif)jouerKlaxon()});
+$("bSon").addEventListener("click",()=>{sonActif=!sonActif;try{localStorage.setItem(CLE_SON,sonActif?"1":"0")}catch(e){}peindreSon()});
 $("bFermer").addEventListener("click",cocher);
 $("bDecocher").addEventListener("click",decocher);
 $("bNouvelle").addEventListener("click",()=>{if(confirm("Effacer la progression et tirer une nouvelle grille ?"))nouvelleGrille()});
