@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F90290">
+<title>Le bingo des reproches</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{--rose:#F90290;--bleu:#00329E;--nuit:#001B5E;--creme:#F6F5F0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;color:#1a1a1a;min-height:100vh;display:flex;flex-direction:column;
+ background:radial-gradient(circle at 1px 1px,rgba(249,2,144,.35) 1.6px,transparent 2px) 0 0/16px 16px,linear-gradient(160deg,var(--bleu) 0%,var(--nuit) 100%);background-attachment:fixed}
+header{padding:14px 14px 2px;display:flex;align-items:center;justify-content:center;gap:10px}
+header img{height:38px;background:#fff;padding:3px;transform:rotate(-6deg);box-shadow:3px 3px 0 var(--rose)}
+.logo-txt{font-family:Anton,Impact,sans-serif;font-size:20px;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:3px 3px 0 var(--rose);line-height:1.05}
+main{flex:1;padding:8px 5px 14px;max-width:520px;width:100%;margin:0 auto}
+.cache{display:none!important}
+h1,h2,.anton{font-family:Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;font-weight:400}
+/* accueil */
+.hero{text-align:center;color:#fff}
+.hero h1{font-size:40px;line-height:.98;margin:12px 0 16px}
+.hero h1 span{background:var(--rose);padding:0 8px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 #fff}
+.intro{background:#fff;border:4px solid var(--rose);border-radius:18px;padding:15px;font-size:16px;line-height:1.45;text-align:left;box-shadow:8px 8px 0 var(--rose);color:#1a1a1a}
+.intro b{color:var(--rose)}
+.mini{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.mini div{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.5);color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}
+.gros{display:block;width:100%;font-family:Anton,Impact,sans-serif;font-size:25px;text-transform:uppercase;letter-spacing:1px;padding:15px;border-radius:16px;border:4px solid #fff;background:var(--rose);color:#fff;box-shadow:0 7px 0 #a10060;margin-top:20px;cursor:pointer}
+.gros:active{transform:translateY(5px);box-shadow:0 2px 0 #a10060}
+/* barre */
+.tete{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:8px}
+.tete .titre{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:17px;letter-spacing:1px;background:var(--bleu);border:3px solid #fff;padding:3px 10px;border-radius:8px;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--rose)}
+.compteur{font-family:Anton,Impact,sans-serif;font-size:24px;color:#fff;background:var(--rose);border:3px solid #fff;border-radius:10px;padding:1px 10px;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.compteur small{font-size:14px;opacity:.85}
+.barre{height:14px;background:rgba(255,255,255,.22);border:3px solid #fff;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.barre i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--rose),var(--rose) 8px,#ff5cb2 8px,#ff5cb2 16px);transition:width .45s cubic-bezier(.3,1.4,.5,1)}
+/* grille */
+.carton{background:#fff;border:4px solid var(--rose);border-radius:16px;padding:4px;box-shadow:10px 10px 0 var(--rose);position:relative}
+.grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.case{min-width:0;aspect-ratio:4/5.4;background:var(--creme);border:3px solid var(--rose);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 1px;cursor:pointer;
+ font-family:system-ui,-apple-system,sans-serif;font-weight:800;text-transform:none;font-size:14px;line-height:1.12;letter-spacing:0;color:var(--nuit);box-shadow:3px 3px 0 rgba(249,2,144,.45);
+ position:relative;overflow:hidden;transition:background .2s,color .2s;hyphens:none;overflow-wrap:break-word}
+.case:active{transform:translateY(2px);box-shadow:1px 1px 0 rgba(249,2,144,.45)}
+.case.on{background:var(--rose);color:#fff;border-color:#fff;box-shadow:3px 3px 0 #a10060;animation:tampon .38s cubic-bezier(.2,1.6,.4,1)}
+.case.on::after{content:"";position:absolute;inset:0;border:2px solid rgba(255,255,255,.55);border-radius:7px;margin:3px;pointer-events:none}
+@keyframes tampon{0%{transform:scale(1.45) rotate(-6deg);opacity:.2}60%{transform:scale(.95) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.nouvelle{background:none;border:none;color:#fff;opacity:.8;font-size:13px;text-decoration:underline;margin:14px auto 0;display:block;cursor:pointer}
+/* bandeau ligne */
+#flash{position:fixed;left:0;right:0;top:38%;z-index:60;background:var(--rose);color:#fff;font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:56px;text-align:center;padding:10px 0;transform:rotate(-4deg) scale(0);opacity:0;pointer-events:none;box-shadow:0 8px 0 #a10060;border-top:5px solid #fff;border-bottom:5px solid #fff}
+#flash.on{animation:claque 1.7s ease-out}
+@keyframes claque{0%{transform:rotate(-4deg) scale(.2);opacity:0}14%{transform:rotate(-4deg) scale(1.1);opacity:1}24%{transform:rotate(-4deg) scale(1)}78%{transform:rotate(-4deg) scale(1);opacity:1}100%{transform:rotate(-4deg) scale(1.05);opacity:0}}
+/* carte reponse */
+#voile{position:fixed;inset:0;background:rgba(0,16,60,.78);z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0}
+#voile.cache{display:none!important}
+.fiche{background:#fff;border:5px solid var(--rose);border-bottom:none;border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:26px 16px 18px;box-shadow:0 -10px 0 rgba(249,2,144,.35);animation:monte .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes monte{from{transform:translateY(60px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.etiquette{display:inline-block;font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:14px;background:var(--bleu);color:#fff;padding:4px 12px;border:3px solid #fff;border-radius:8px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--rose);margin-bottom:12px}
+.phrase{font-size:21px;font-weight:800;line-height:1.25;color:var(--nuit);margin-bottom:14px}
+.rep{font-size:16px;line-height:1.48;color:#22223a;background:var(--creme);border-left:6px solid var(--rose);border-radius:0 12px 12px 0;padding:12px 12px}
+.source{font-size:12px;color:#6d6d80;margin-top:12px;line-height:1.35}
+.source a{color:var(--bleu)}
+.actions{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:-2px;background:#fff;padding:10px 0 2px}
+.actions button{flex:1;font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:17px;letter-spacing:.5px;padding:13px 8px;border-radius:14px;border:3px solid #fff;cursor:pointer}
+.bok{background:var(--rose);color:#fff;box-shadow:0 6px 0 #a10060}
+.bok:active{transform:translateY(4px);box-shadow:0 2px 0 #a10060}
+.bnon{background:#e8e6e0;color:#5a5a70;box-shadow:0 6px 0 #c9c6bd}
+.bnon:active{transform:translateY(4px);box-shadow:0 2px 0 #c9c6bd}
+/* fin */
+.fin{text-align:center;color:#fff}
+.bingo{font-family:Anton,Impact,sans-serif;font-size:76px;line-height:.9;color:#fff;text-shadow:6px 6px 0 var(--rose);transform:rotate(-3deg);margin:10px 0 6px;animation:pulse 1.6s infinite alternate}
+@keyframes pulse{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(-3deg) scale(1.05)}}
+.fin .score{background:#fff;border:4px solid var(--rose);border-radius:18px;box-shadow:8px 8px 0 var(--rose);color:var(--nuit);padding:14px;margin:16px 0;font-size:15px;line-height:1.45}
+.fin .score b{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--rose);display:block;margin-bottom:4px}
+.lien{background:none;border:none;color:#fff;text-decoration:underline;font-size:15px;margin:14px auto 0;cursor:pointer;display:block}
+#copie{color:#fff;text-align:center;font-size:13px;margin-top:8px;min-height:18px}
+footer{font-size:11px;color:rgba(255,255,255,.72);text-align:center;padding:14px;line-height:1.5}
+footer a{color:#fff}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:70;pointer-events:none;animation:tombe linear forwards}
+@keyframes tombe{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+</style></head><body>
+<header><img src="logo.png" alt=""><span class="logo-txt">Bingo<br>des reproches</span></header>
+<main>
+ <section id="accueil" class="hero">
+  <h1>Le bingo<br><span>des reproches</span></h1>
+  <div class="intro">À table, quelqu’un sort un reproche sur Glucksmann. Tu coches la case. <b>La carte de réponse s’ouvre</b>, avec les faits et la source.<br><br>16 cases, une par reproche. Ça se joue entre deux verres et ça se garde toute la semaine.</div>
+  <div class="mini"><div>4 × 4 cases</div><div>Progression gardée</div><div>Zéro compte</div></div>
+  <button class="gros" id="bCommencer">Ouvrir mon carton</button>
+ </section>
+
+ <section id="jeu" class="cache">
+  <div class="tete"><span class="titre">Carton n°1</span><span class="compteur"><b id="nb">0</b><small>/16</small></span></div>
+  <div class="barre"><i id="jauge"></i></div>
+  <div class="carton"><div class="grille" id="grille"></div></div>
+  <button class="nouvelle" id="bNouvelle">Nouvelle grille (efface la progression)</button>
+ </section>
+
+ <section id="fin" class="cache fin">
+  <div class="bingo">Bingo !</div>
+  <div class="score"><b id="finCompte">16 reproches sur 16</b><span id="finTexte"></span></div>
+  <button class="gros" id="bRevoir">Revoir mon carton</button>
+  <button class="lien" id="bPartager">Défier un ami</button>
+  <button class="lien" id="bRelancer">Nouvelle grille (efface la progression)</button>
+  <a class="lien" href="https://glucks2027.fr" target="_blank" rel="noopener">Voir le programme sur glucks2027.fr</a>
+  <p id="copie"></p>
+ </section>
+</main>
+<footer>Sources : déclarations et programme de Raphaël Glucksmann, via <a href="https://www.wikiglucksmann.fr" target="_blank" rel="noopener">WikiGlucksmann</a>. Mise à jour : 5 décembre 2026.<br>Aucune donnée n’est envoyée, tout reste dans ce téléphone. Projet bénévole créé par Sara Rosenberg.</footer>
+
+<div id="flash">Ligne !</div>
+
+<div id="voile" class="cache"><div class="fiche" id="fiche">
+  <span class="etiquette" id="fEtiquette">Reproche</span>
+  <p class="phrase" id="fPhrase"></p>
+  <p class="rep" id="fRep"></p>
+  <p class="source">Source : <a id="fLien" target="_blank" rel="noopener"></a></p>
+  <div class="actions">
+   <button class="bok" id="bFermer">Compris</button>
+   <button class="bnon" id="bDecocher">Décocher</button>
+  </div>
+</div></div>
+
+<script>
+const CARTES=[{"id": 1, "court": "Il n’est pas de gauche", "phrase": "Glucksmann, il n’est pas de gauche.", "reponse": "Le procès vient surtout de son refus d’alliance avec LFI. Sur le fond, regarde ce qu’il met sur la table : SMIC à 1 700 euros net, hausse immédiate de 100 euros avec les syndicats, taxe sur les héritages au-dessus de 2 millions d’euros pour financer les salaires. C’est de la redistribution, pas de la rigueur. Après, être de gauche, ça se discute : sa gauche est sociale-démocrate et pro-européenne, pas anticapitaliste.", "source": "WikiGlucksmann, positions du 22 octobre et du 8 novembre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 2, "court": "C’est le nouveau Macron", "phrase": "Glucksmann, c’est le nouveau Macron.", "reponse": "Un fait à assumer d’abord : en 2017, il soutient Hamon au premier tour, puis appelle à voter Macron contre Le Pen au second. Ce qui a changé depuis : il reproche à Macron des déficits qui ont explosé et la préférence du discours sur l’action, au point d’appeler à ne plus macroner. La vraie question n’est pas son bulletin de 2017, c’est ce qu’il ferait au pouvoir.", "source": "Repères biographiques et livre « Nous avons encore envie », 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 3, "court": "Il ne veut pas la retraite à 60 ans", "phrase": "Il ne veut pas de la retraite à 60 ans.", "reponse": "C’est vrai, et il le dit lui-même : on ne pourra pas faire 60 ans, donc ce sera 62. La question, c’est ce qu’il met autour. Il abroge la réforme de 2023, il refuse la capitalisation, et il fait partir plus tôt les métiers usants. Son argument : entre un ouvrier et un cadre, l’écart d’espérance de vie en bonne santé est de 6 à 7 ans, donc un âge unique pour tous est injuste.", "source": "Débat de la primaire sur BFMTV, 4 octobre 2026 ; RMC-BFMTV, 30 septembre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 4, "court": "Il est pour le nucléaire", "phrase": "Il est pour le nucléaire.", "reponse": "C’est vrai, c’est un point de différence, et il ne le cache pas. Son objectif affiché, c’est la décarbonation et la sortie du fossile, pas la sortie du nucléaire. Sa formule : la France doit miser sur son atout, qui est son nucléaire, mais arrêter de croire qu’investir dans les renouvelables, c’est le remettre en cause, parce qu’on aura besoin des deux. L’argument derrière : baisser le CO2 d’abord, et ne pas refaire l’étape allemande, où sortir du nucléaire a voulu dire garder du charbon et du lignite.", "source": "Terra Nova et Politico, 22 juin 2026 ; livret des 100 jours, 9 novembre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 5, "court": "C’est le candidat des bobos", "phrase": "C’est le candidat des bobos.", "reponse": "Le bobo, c’est l’argument le plus facile, alors regarde la mesure. Un million de voitures électriques à 100 euros par mois, et les 100 000 premières réservées aux soignants, aux infirmières libérales et aux auxiliaires de vie en zone rurale. Et quand on lui propose de baisser les taxes sur le carburant pour tout le monde, il répond que ça paierait le plein des bourgeois en SUV.", "source": "Leasing social, 2 octobre 2026 ; France Info, 21 septembre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 6, "court": "Il est pour la guerre", "phrase": "Il est pour la guerre.", "reponse": "C’est une position qu’il assume, donc autant la prendre de face. Il dit que la paix se construit dans la force, et il veut préparer le pays à une guerre possible avant 2029. Il ne propose pas de sortir de l’OTAN, qu’il juge morte politiquement. Son raisonnement : sans défense européenne, ce sont Poutine et Trump qui décident. Tu peux ne pas être d’accord, mais ce n’est pas un malentendu.", "source": "Déclarations du 25 novembre 2025 et du 1er octobre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 7, "court": "Il est aligné sur les Américains", "phrase": "Il est aligné sur les Américains.", "reponse": "C’est l’inverse de ce qu’il écrit. Son livre de 2026 a un chapitre intitulé « La trahison américaine », où il décrit des alliés qui lâchent l’Ukraine et reçoivent Poutine. En mars 2025, il a réclamé aux États-Unis de rendre la statue de la Liberté. Et il défend une défense européenne autonome, sans compter sur Washington.", "source": "« Nous avons encore envie », 2026 ; congrès de Place publique, 16 mars 2025", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 8, "court": "Il veut envoyer les jeunes à l’armée", "phrase": "Il veut envoyer les jeunes à l’armée.", "reponse": "Il propose bien un service national universel obligatoire, mais civique autant que militaire, plus un service civique de dix mois. La nuance compte : il ne s’agit pas d’envoyer tout le monde au régiment. Ça reste une obligation pour tous les jeunes, et c’est un vrai point de désaccord.", "source": "Service national universel, 24 novembre 2025 ; service civique, 26 mai 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 9, "court": "Il a travaillé pour le dictateur géorgien", "phrase": "Il a travaillé pour un dictateur en Géorgie.", "reponse": "Le fait est réel : il a été conseiller du président Saakachvili de 2009 à 2013, chargé du rapprochement avec l’Union européenne. La qualification, elle, est discutée : un chercheur de l’Ifri juge l’accusation caricaturale, un historien parle de tendances autoritaires sans aller jusqu’à la dictature, et le régime a perdu le pouvoir par les urnes en 2012. Ce qu’on peut vraiment lui reprocher : son livre ne parle pas des abus de l’époque.", "source": "Affaires et polémiques, WikiGlucksmann ; Le Nouvel Obs, 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 10, "court": "Il refuse de dire génocide à Gaza", "phrase": "Il soutient Israël et il refuse de dire génocide.", "reponse": "C’est le point le plus dur, alors posons les faits. Il parle de crimes de guerre et de crimes contre l’humanité, il demande des sanctions contre le gouvernement Netanyahou, la suspension de l’accord UE-Israël, et il défend l’État palestinien depuis 2024. Il refuse le mot génocide et renvoie la qualification à la justice internationale. La commission d’enquête de l’ONU l’a employé le 16 septembre 2025, la CIJ n’a pas statué au fond. Le désaccord porte sur le mot, pas sur les sanctions.", "source": "Débat de la primaire, 1er octobre 2026 ; résolution du Parlement européen, 11 septembre 2025", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 11, "court": "Sa note évitait les jeunes et les banlieues", "phrase": "Sa note disait d’éviter les jeunes et les banlieues.", "reponse": "Le document existe : Politico l’a révélé le 12 mai 2026. Il classait les 18-25 ans, les revenus sous 1 500 euros et les habitants des banlieues parmi les publics à éviter. Son entourage parle d’une note de conseiller sans valeur politique, lui dit qu’il a immédiatement rejeté ces conclusions. Ça reste le meilleur argument contre lui, et il ne se réfute pas avec une phrase.", "source": "Politico, 12 mai 2026 ; dépêche AFP", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 12, "court": "Il n’a pas de charisme", "phrase": "Il n’a pas de charisme.", "reponse": "C’est un ressenti, pas un argument. Aucune réponse factuelle n’existe, et c’est ce qui rend la case drôle. On coche, on rigole, et on ressort le débat télévisé.", "source": "Aucune source, c’est un jugement", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 13, "court": "Il n’a pas de programme", "phrase": "Il n’a pas de programme.", "reponse": "Le reproche a une base : Le Monde écrivait le 13 octobre 2026 qu’il devait sortir du flou programmatique, et le chiffrage d’ensemble n’est toujours pas publié. Ce qui existe déjà : 200 milliards d’investissement sur le quinquennat, 50 milliards attendus d’une contribution sur les patrimoines de plus de 100 millions, et la retraite tranchée à 62 ans.", "source": "Livret de campagne, 9 novembre 2026 ; éditorial du Monde, 13 octobre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 14, "court": "Il refuse l’union, il préfère perdre", "phrase": "Il refuse l’union, il préfère perdre.", "reponse": "Il a tranché : pas d’alliance avec LFI. Trois raisons données le 1er octobre 2026, morale, doctrinale face à Poutine et à la Chine, électorale contre l’extrême droite. Il revendique la ligne du socialisme démocratique, celle de Blum en 1920, et il a gagné la primaire avec 66,17 % des voix. Le point discutable : sans LFI, le chemin vers 2027 est plus étroit. Il répond que son but est de gagner, pas de faire l’union pour l’union.", "source": "Débat de la primaire, 1er octobre 2026 ; France Inter, 12 octobre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 15, "court": "Il s’entoure d’anciens de Macron", "phrase": "Il s’entoure d’anciens macronistes.", "reponse": "Oui, c’est vrai. Sacha Houlié vient de Renaissance, Aurélien Rousseau a été ministre de Macron, Marguerite Cazeneuve a travaillé pour Édouard Philippe et Jean Castex. Deux choses à répondre. Un, les gens changent : Houlié a quitté Renaissance en dénonçant sa dérive à droite, Rousseau a quitté le gouvernement après la loi immigration. Deux, ça n’est pas propre à Glucksmann : chez LFI, le député Aurélien Taché a été élu en 2017 sous l’étiquette En marche, avant de rejoindre le groupe insoumis en 2024.", "source": "Critiques et réponses, WikiGlucksmann ; Assemblée nationale et Le Monde, 29 novembre 2026", "lien": "https://www.wikiglucksmann.fr/"}, {"id": 16, "court": "Il se sent mieux à New York qu’en Picardie", "phrase": "Il se sent plus chez lui à New York qu’en Picardie.", "reponse": "La phrase est de lui, en 2018 : quand je vais à New York ou à Berlin, je me sens plus chez moi culturellement que quand je me rends en Picardie. Il a ajouté que c’était bien ça le problème, et son livre de 2026 part de là. Zemmour l’a resservie sur LCI en novembre 2025. Ça dit quelque chose d’un milieu et d’une culture, pas d’un programme.", "source": "Le Monde, 26 mai 2026 ; Le Figaro ; débat LCI, 18 novembre 2025", "lien": "https://www.wikiglucksmann.fr/"}];
+const CLE="bingoReproches_v1";
+const $=id=>document.getElementById(id);
+let etat={ordre:[],cochées:[],lignes:0};
+let courante=null;
+
+function stockageOk(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true}catch(e){return false}}
+function charger(){
+ try{const r=localStorage.getItem(CLE);if(!r)return null;const o=JSON.parse(r);
+  if(!o||!Array.isArray(o.ordre)||o.ordre.length!==16)return null;return o}catch(e){return null}
+}
+function sauver(){try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){}}
+function melange(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+
+function nouvelleGrille(){
+ etat={ordre:melange(CARTES.map(c=>c.id)),cochées:[],lignes:0};
+ sauver();dessiner();
+}
+function dessiner(){
+ const g=$("grille");g.innerHTML="";
+ etat.ordre.forEach(id=>{
+  const c=CARTES.find(x=>x.id===id);
+  const d=document.createElement("button");
+  d.className="case"+(etat.cochées.includes(id)?" on":"");
+  d.textContent=c.court;
+  d.addEventListener("click",()=>ouvrir(id));
+  g.appendChild(d);
+ });
+ majCompteur();
+}
+function majCompteur(){
+ const n=etat.cochées.length;
+ $("nb").textContent=n;
+ $("jauge").style.width=(n/16*100)+"%";
+}
+
+function ouvrir(id){
+ courante=id;
+ const c=CARTES.find(x=>x.id===id);
+ $("fEtiquette").textContent=etat.cochées.includes(id)?"Déjà coché":"Reproche";
+ $("fPhrase").textContent="« "+c.phrase+" »";
+ $("fRep").textContent=c.reponse;
+ $("fLien").textContent=c.source;$("fLien").href=c.lien;
+ $("bDecocher").classList.toggle("cache",!etat.cochées.includes(id));
+ $("voile").classList.remove("cache");
+ $("voile").addEventListener("click",clicFond);
+}
+function clicFond(e){if(e.target.id==="voile")fermer()}
+function fermer(){$("voile").classList.add("cache");$("voile").removeEventListener("click",clicFond)}
+
+function cocher(){
+ const id=courante;if(id===null)return;
+ if(!etat.cochées.includes(id)){
+  const avant=lignesFaites();
+  etat.cochées.push(id);
+  const apres=lignesFaites();
+  etat.lignes=apres;
+  sauver();dessiner();
+  if(apres>avant)flasher();
+  if(etat.cochées.length===16){fermer();setTimeout(bingo,420);return}
+ }
+ fermer();
+}
+function decocher(){
+ const id=courante;if(id===null)return;
+ etat.cochées=etat.cochées.filter(x=>x!==id);
+ etat.lignes=lignesFaites();sauver();dessiner();fermer();
+}
+function lignesFaites(){
+ const p=etat.ordre.map(id=>etat.cochées.includes(id));
+ let n=0;
+ for(let r=0;r<4;r++){if([0,1,2,3].every(k=>p[r*4+k]))n++}
+ for(let c=0;c<4;c++){if([0,1,2,3].every(k=>p[k*4+c]))n++}
+ if([0,5,10,15].every(k=>p[k]))n++;
+ if([3,6,9,12].every(k=>p[k]))n++;
+ return n;
+}
+function flasher(){const f=$("flash");f.classList.remove("on");void f.offsetWidth;f.classList.add("on")}
+
+function bingo(){
+ $("finCompte").textContent="16 reproches sur 16";
+ $("finTexte").textContent="Le repas est fini, tu as tout entendu. Range le carton, il resservira l’an prochain.";
+ montrer("fin");confettis();
+}
+function montrer(s){["accueil","jeu","fin"].forEach(x=>$(x).classList.toggle("cache",x!==s));window.scrollTo(0,0)}
+function confettis(){
+ const cols=["#F90290","#ffffff","#ff78c4","#5f86e0"];
+ for(let k=0;k<40;k++){
+  const d=document.createElement("div");
+  d.className="conf";
+  d.style.left=(Math.random()*100)+"vw";
+  d.style.background=cols[k%4];
+  d.style.animationDuration=(1.8+Math.random()*1.6)+"s";
+  d.style.animationDelay=(Math.random()*.9)+"s";
+  d.style.borderRadius=Math.random()>.5?"50%":"2px";
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),4200);
+ }
+}
+function partager(){
+ const url=location.href.startsWith("http")?location.href.split("#")[0]:"https://sararosenbergagent-create.github.io/bingo-reproches/";
+ const txt="J’ai coché les 16 reproches du bingo Glucksmann. À toi de jouer : "+url;
+ if(navigator.share){navigator.share({text:txt}).catch(()=>copier(txt))}else copier(txt)
+}
+function copier(t){
+ const ok=()=>{$("copie").textContent="Lien copié, colle-le où tu veux."};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(()=>{$("copie").textContent=t})}
+ else{$("copie").textContent=t}
+}
+
+$("bCommencer").addEventListener("click",()=>{montrer("jeu")});
+$("bFermer").addEventListener("click",cocher);
+$("bDecocher").addEventListener("click",decocher);
+$("bNouvelle").addEventListener("click",()=>{if(confirm("Effacer la progression et tirer une nouvelle grille ?"))nouvelleGrille()});
+$("bRevoir").addEventListener("click",()=>{montrer("jeu")});
+$("bRelancer").addEventListener("click",()=>{if(confirm("Effacer la progression et tirer une nouvelle grille ?")){nouvelleGrille();montrer("jeu")}});
+$("bPartager").addEventListener("click",partager);
+
+const sauv=charger();
+if(sauv){etat=sauv}else{nouvelleGrille()}
+dessiner();
+if(etat.cochées.length===16)montrer("fin");
+if(!stockageOk()){$("accueil").insertAdjacentHTML("beforeend",'<p style="color:#fff;font-size:12px;margin-top:12px;opacity:.9">Navigation privée : la progression ne sera pas gardée après fermeture.</p>')}
+</script>
+</body></html>
