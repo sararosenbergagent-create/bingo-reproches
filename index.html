@@ -158,6 +158,7 @@ footer a{color:#fff}
 <footer>Sources : déclarations et programme de Raphaël Glucksmann, via <a href="https://www.wikiglucksmann.fr" target="_blank" rel="noopener">WikiGlucksmann</a>. Mise à jour : 5 décembre 2026.<br>Aucune donnée n’est envoyée, tout reste dans ce téléphone. Projet bénévole créé par Sara Rosenberg.</footer>
 
 <audio id="klaxon" src="klaxon.mp3" preload="auto"></audio>
+<audio id="sonBingo" src="bingo.mp3" preload="auto"></audio>
 <div id="flash">Ligne !</div>
 
 <div id="voile" class="cache"><div class="fiche" id="fiche">
@@ -265,6 +266,7 @@ function flasher(){const f=$("flash");f.classList.remove("on");void f.offsetWidt
 
 function bingo(){
  $("flash").classList.remove("on");
+ if(sonActif){const a=$("sonBingo");if(a){try{a.currentTime=0;const q=a.play();if(q&&q.catch)q.catch(function(){})}catch(e){}}}
  $("finCompte").textContent="16 reproches sur 16";
  $("finTexte").textContent="Le repas est fini, tu as tout entendu. Range le carton, il resservira l’an prochain.";
  montrer("fin");confettis();
